@@ -1,0 +1,114 @@
+﻿<header class="header_area sticky-header">
+    <div class="main_menu">
+        <nav class="navbar navbar-expand-lg navbar-light main_box">
+            <div class="container">
+                <!-- Brand and toggle get grouped for better mobile display -->
+                <a class="navbar-brand logo_h" href="/"><img src="~/img/logo.png" alt="Logo" /></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupported" aria-controls="navbarSupported" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <!-- Collect the nav links, forms, and other content for toggling -->
+                <div class="collapse navbar-collapse offset" id="navbarSupported">
+                    <ul class="nav navbar-nav menu_nav ml-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item submenu dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Shop</a>
+                            <ul class="dropdown-menu">
+                                <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Index">Shop Category</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Details">Product Details</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Checkout">Product Checkout</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Cart">Shopping Cart</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Confirmation">Confirmation</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item submenu dropdown">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Blog</a>
+                            <ul class="dropdown-menu">
+                                <li class="nav-item"><a class="nav-link" asp-controller="Blog" asp-action="Index">Blog</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Blog" asp-action="Details">Blog Details</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Contact" asp-action="Index">Contact</a></li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Logout">Logout</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Profile">Profile</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Order" asp-action="History">Order History</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                        }
+                    </ul>
+                    <ul class="nav navbar-nav navbar-right">
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index", "Cart")" class="cart">
+                                <span class="ti-bag"></span>
+                                <span class="cart-count" id="cart-count">0</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        jQuery(document).ready(function () {
+            // Lấy số lượng giỏ hàng khi tải trang
+            function updateCartCount() {
+                jQuery.ajax({
+                    url: '@Url.Action("GetCartCount", "Cart")',
+                    type: 'GET',
+                    success: function (response) {
+                        if (response.success) {
+                            jQuery('#cart-count').text(response.cartCount);
+                        } else {
+                            jQuery('#cart-count').text('0');
+                            if (response.redirectToLogin) {
+                                console.warn('Phiên đăng nhập không hợp lệ khi lấy số lượng giỏ hàng.');
+                            } else {
+                                console.warn('Không thể lấy số lượng giỏ hàng:', response.message);
+                            }
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error('Lỗi khi lấy số lượng giỏ hàng:', xhr.responseText);
+                        jQuery('#cart-count').text('0');
+                    }
+                });
+            }
+
+            // Gọi hàm cập nhật số lượng giỏ hàng khi trang được tải
+            updateCartCount();
+
+            // Cập nhật số lượng giỏ hàng sau khi thêm/xóa sản phẩm
+            jQuery(document).on('cartUpdated', function () {
+                updateCartCount();
+            });
+        });
+    </script>
+    <style>
+        .cart {
+            position: relative;
+            display: inline-block;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ffba00;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+}
